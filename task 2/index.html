@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnForge — UGC Ad Content Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf8;
+    --white: #ffffff;
+    --ink: #1a1a18;
+    --ink2: #3d3d3a;
+    --muted: #8c8c88;
+    --faint: #f2f2ee;
+    --border: #e8e8e2;
+    --border2: #d4d4cc;
+    --accent: #2d5be3;
+    --accent-light: #eef2fd;
+    --accent2: #e05c2a;
+    --accent2-light: #fdf2ee;
+    --accent3: #1a8a5a;
+    --accent3-light: #edf8f3;
+    --tag-bg: #f5f5f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 224px; flex-shrink: 0;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 0; position: sticky;
+    top: 0; height: 100vh; overflow-y: auto;
+  }
+  .logo { padding: 28px 24px 24px; border-bottom: 1px solid var(--border); }
+  .logo-wordmark { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+  .logo-wordmark em { font-style: italic; color: var(--accent); }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
+  .nav-block { padding: 20px 16px 8px; }
+  .nav-section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0 8px; margin-bottom: 6px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--ink2); transition: all 0.15s; margin-bottom: 1px; font-weight: 400; }
+  .nav-item:hover { background: var(--faint); color: var(--ink); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+  .nav-item .ni-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.5; flex-shrink: 0; }
+  .nav-item.active .ni-dot { opacity: 1; }
+  .nav-pill { margin-left: auto; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; background: var(--faint); color: var(--muted); }
+  .nav-pill.blue { background: var(--accent-light); color: var(--accent); }
+  .nav-pill.orange { background: var(--accent2-light); color: var(--accent2); }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 8px 16px; }
+  .progress-block { margin: auto 16px 20px; background: var(--faint); border-radius: 8px; padding: 14px 16px; border: 1px solid var(--border); }
+  .pb-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 10px; }
+  .pb-val { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1; margin-bottom: 8px; }
+  .pb-bar { height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .pb-fill { height: 100%; width: 37%; background: var(--accent); border-radius: 3px; }
+  .pb-sub { font-size: 11px; color: var(--muted); margin-top: 7px; }
+  .main { flex: 1; overflow-y: auto; }
+  .topbar { position: sticky; top: 0; z-index: 40; background: rgba(250,250,248,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 36px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+  .tb-left { display: flex; flex-direction: column; }
+  .tb-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .tb-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .tb-right { display: flex; align-items: center; gap: 10px; }
+  .status-chip { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: var(--accent3); background: var(--accent3-light); border: 1px solid #b6e8cf; border-radius: 20px; padding: 5px 12px; }
+  .blink { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .btn { padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; font-family: 'Instrument Sans', sans-serif; transition: all 0.15s; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--ink2); }
+  .btn-ghost:hover { background: var(--faint); }
+  .btn-primary { background: var(--ink); color: var(--white); }
+  .btn-primary:hover { background: var(--ink2); }
+  .content { padding: 32px 36px; }
+  .metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 32px; }
+  .metric { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; transition: box-shadow 0.2s; }
+  .metric:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .m-label { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px; }
+  .m-val { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 6px; color: var(--ink); }
+  .m-val.blue { color: var(--accent); }
+  .m-val.orange { color: var(--accent2); }
+  .m-val.green { color: var(--accent3); }
+  .m-sub { font-size: 11px; color: var(--muted); }
+  .sec-hd { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .sec-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .sec-line { flex: 1; height: 1px; background: var(--border); }
+  .pipeline-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin-bottom: 28px; overflow-x: auto; }
+  .pipeline { display: flex; align-items: center; gap: 0; }
+  .pipe-step { display: flex; align-items: center; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); min-width: 118px; flex-shrink: 0; cursor: pointer; transition: all 0.15s; }
+  .pipe-step:hover { border-color: var(--border2); background: var(--white); }
+  .pipe-step.done { background: var(--accent3-light); border-color: #b6e8cf; }
+  .pipe-step.active { background: var(--accent-light); border-color: #b8cbf8; }
+  .ps-n { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--muted); margin-right: 9px; }
+  .pipe-step.done .ps-n { color: var(--accent3); }
+  .pipe-step.active .ps-n { color: var(--accent); }
+  .ps-t { font-size: 12px; font-weight: 500; color: var(--ink2); }
+  .ps-s { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .pipe-step.done .ps-t { color: var(--accent3); }
+  .pipe-step.active .ps-t { color: var(--accent); }
+  .pipe-arrow { color: var(--border2); font-size: 16px; padding: 0 6px; flex-shrink: 0; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .panel { background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .p-head { padding: 16px 20px 13px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .p-title { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .p-body { padding: 18px 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .fg label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
+  .fg input, .fg select, .fg textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 11px; color: var(--ink); font-size: 13px; font-family: 'Instrument Sans', sans-serif; outline: none; transition: border-color 0.15s, background 0.15s; }
+  .fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--accent); background: var(--white); }
+  .fg textarea { resize: none; height: 76px; }
+  .plat-row { display: flex; gap: 7px; flex-wrap: wrap; margin: 14px 0; }
+  .plat-pill { display: flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 20px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); color: var(--muted); background: var(--bg); transition: all 0.15s; }
+  .plat-pill.on { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .plat-pill .pi { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+  .pi-ig { background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); }
+  .pi-fb { background: #1877f2; }
+  .pi-yt { background: #ff0000; }
+  .pi-li { background: #0a66c2; }
+  .gen-btn { width: 100%; padding: 12px; border-radius: 7px; background: var(--ink); border: none; color: var(--white); font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: 0.01em; transition: all 0.2s; }
+  .gen-btn:hover { background: #000; letter-spacing: 0.04em; }
+  .script-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .sb-bar { background: var(--faint); border-bottom: 1px solid var(--border); padding: 9px 14px; display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); font-family: monospace; }
+  .sb-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .sb-body { padding: 18px; font-size: 12.5px; line-height: 1.75; }
+  .sb-line { margin-bottom: 13px; }
+  .tag { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+  .tag.hook { color: var(--accent2); }
+  .tag.prob { color: #9333ea; }
+  .tag.sol { color: var(--accent3); }
+  .tag.cta { color: var(--accent); }
+  .hook-list { display: flex; flex-direction: column; gap: 9px; }
+  .hook-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.15s; background: var(--bg); }
+  .hook-item:hover { border-color: var(--border2); background: var(--white); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .h-num { width: 22px; height: 22px; border-radius: 5px; background: var(--ink); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 1px; font-family: 'Playfair Display', serif; }
+  .h-text { font-size: 12.5px; line-height: 1.5; color: var(--ink2); flex: 1; }
+  .h-tags { display: flex; gap: 6px; margin-top: 5px; }
+  .h-tag { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 20px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .h-tag.pain { background: #fde8e8; color: #c0392b; }
+  .h-tag.social { background: var(--accent3-light); color: var(--accent3); }
+  .h-tag.curioso { background: var(--accent-light); color: var(--accent); }
+  .h-tag.bold { background: var(--accent2-light); color: var(--accent2); }
+  .brand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .brand-card { padding: 13px 15px; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; background: var(--bg); }
+  .brand-card:hover { border-color: var(--border2); background: var(--white); }
+  .brand-card.on { border-color: var(--accent); background: var(--accent-light); }
+  .bc-dash { width: 18px; height: 2px; border-radius: 2px; margin-bottom: 8px; }
+  .bc-name { font-weight: 600; font-size: 12px; color: var(--ink); margin-bottom: 3px; }
+  .bc-desc { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+  .brand-card.on .bc-name { color: var(--accent); }
+  .cta-list { display: flex; flex-direction: column; gap: 8px; }
+  .cta-row { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 12.5px; transition: all 0.15s; }
+  .cta-row:hover { border-color: var(--border2); background: var(--white); }
+  .cta-ic { font-size: 15px; flex-shrink: 0; }
+  .cta-name { font-weight: 500; color: var(--ink); }
+  .cta-plat { font-size: 10px; color: var(--muted); }
+  .cta-arr { margin-left: auto; color: var(--border2); font-size: 14px; transition: all 0.15s; }
+  .cta-row:hover .cta-arr { color: var(--accent); transform: translateX(3px); }
+  .tools-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tool-tag { display: flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); font-size: 12px; color: var(--ink2); cursor: pointer; transition: all 0.15s; }
+  .tool-tag:hover { border-color: var(--border2); background: var(--white); color: var(--ink); }
+  .tool-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .skills-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+  .skill-chip { padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 500; border: 1px solid; }
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); cursor: pointer; transition: all 0.15s; }
+  .check-row:hover { border-color: var(--border2); background: var(--white); }
+  .check-circle { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border2); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--white); transition: all 0.15s; }
+  .check-circle.done { background: var(--accent3); border-color: var(--accent3); }
+  .check-txt { font-size: 12.5px; color: var(--ink2); line-height: 1.5; }
+  .check-txt.done { color: var(--muted); text-decoration: line-through; }
+  .repo-tree { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; font-family: monospace; font-size: 12px; color: var(--accent3); line-height: 1.8; margin-bottom: 14px; }
+  .commit-row { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .commit-row:last-child { border-bottom: none; }
+  .c-avatar { width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; font-family: 'Playfair Display', serif; }
+  .c-msg { font-size: 12.5px; color: var(--ink2); margin-bottom: 3px; }
+  .c-meta { font-size: 10.5px; color: var(--muted); display: flex; gap: 10px; }
+  .c-hash { color: var(--accent); font-family: monospace; }
+  .ai-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; background: var(--accent-light); color: var(--accent); border: 1px solid #b8cbf8; border-radius: 20px; padding: 3px 9px; }
+  @media (max-width: 1100px) { .metrics { grid-template-columns: repeat(2,1fr); } .three-col { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 800px) { .sidebar { display: none; } .two-col, .three-col { grid-template-columns: 1fr; } .content { padding: 20px; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-wordmark">Learn<em>Forge</em></div>
+      <div class="logo-sub">UGC Ad Studio · Task 2</div>
+    </div>
+    <div class="nav-block">
+      <div class="nav-section-label">Workspace</div>
+      <div class="nav-item active"><div class="ni-dot"></div>Studio<span class="nav-pill blue">Active</span></div>
+      <div class="nav-item"><div class="ni-dot"></div>Ad Scripts<span class="nav-pill blue">12</span></div>
+      <div class="nav-item"><div class="ni-dot"></div>Hook Library</div>
+      <div class="nav-item"><div class="ni-dot"></div>CTA Vault</div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-block">
+      <div class="nav-section-label">Platforms</div>
+      <div class="nav-item"><span style="font-size:11px">▪</span>Instagram<span class="nav-pill orange">4</span></div>
+      <div class="nav-item"><span style="font-size:11px">▪</span>Facebook</div>
+      <div class="nav-item"><span style="font-size:11px">▪</span>YouTube Shorts</div>
+      <div class="nav-item"><span style="font-size:11px">▪</span>LinkedIn</div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-block">
+      <div class="nav-section-label">Output</div>
+      <div class="nav-item"><span style="font-size:11px">▪</span>GitHub Repo</div>
+      <div class="nav-item"><span style="font-size:11px">▪</span>Prompt Docs</div>
+      <div class="nav-item"><span style="font-size:11px">▪</span>Analytics</div>
+    </div>
+    <div class="progress-block">
+      <div class="pb-label">Task Progress</div>
+      <div class="pb-val">37%</div>
+      <div class="pb-bar"><div class="pb-fill"></div></div>
+      <div class="pb-sub">3 of 8 steps complete</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="tb-left">
+        <div class="tb-title">AI Content Marketing Studio</div>
+        <div class="tb-sub">EdTech · Online Course · UGC Ads · Hooks · Scripts · CTAs</div>
+      </div>
+      <div class="tb-right">
+        <div class="status-chip"><div class="blink"></div>AI Engine Active</div>
+        <button class="btn btn-ghost">Preview Pack</button>
+        <button class="btn btn-primary">↑ Publish to GitHub</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="metrics">
+        <div class="metric"><div class="m-label">Scripts Generated</div><div class="m-val blue">12</div><div class="m-sub">↑ 4 new this session</div></div>
+        <div class="metric"><div class="m-label">Unique Hooks</div><div class="m-val">36</div><div class="m-sub">3 per script avg.</div></div>
+        <div class="metric"><div class="m-label">CTAs Created</div><div class="m-val orange">18</div><div class="m-sub">Pain · Social · Urgency</div></div>
+        <div class="metric"><div class="m-label">Pack Completion</div><div class="m-val green">37%</div><div class="m-sub">Target: Full Ad Pack</div></div>
+      </div>
+
+      <div class="sec-hd"><div class="sec-title">Generation Pipeline</div><div class="sec-line"></div></div>
+      <div class="pipeline-wrap">
+        <div class="pipeline">
+          <div class="pipe-step done"><div class="ps-n">01</div><div><div class="ps-t">Product Input</div><div class="ps-s">Course defined</div></div></div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step done"><div class="ps-n">02</div><div><div class="ps-t">Hook Gen</div><div class="ps-s">36 hooks ready</div></div></div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step active"><div class="ps-n">03</div><div><div class="ps-t">Script Build</div><div class="ps-s">In progress…</div></div></div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step"><div class="ps-n">04</div><div><div class="ps-t">CTA Attach</div><div class="ps-s">Pending</div></div></div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step"><div class="ps-n">05</div><div><div class="ps-t">Platform Adapt</div><div class="ps-s">Pending</div></div></div>
+          <div class="pipe-arrow">›</div>
+          <div class="pipe-step"><div class="ps-n">06</div><div><div class="ps-t">GitHub Push</div><div class="ps-s">Pending</div></div></div>
+        </div>
+      </div>
+
+      <div class="sec-hd"><div class="sec-title">Script Generator</div><div class="sec-line"></div></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="p-head"><div class="p-title">Course Ad Builder</div><div class="ai-tag">✦ AI-Powered</div></div>
+          <div class="p-body">
+            <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px">
+              <div class="form-row">
+                <div class="fg"><label>Course / Product</label><input type="text" value="SkillUp — Full-Stack Dev Bootcamp" /></div>
+                <div class="fg"><label>Brand Type</label><select><option selected>EdTech Platform</option><option>Creator Brand</option><option>Local Coaching</option><option>SaaS Tool</option></select></div>
+              </div>
+              <div class="fg" style="margin-bottom:12px"><label>Target Pain Point</label><textarea>Stuck in a dead-end job, no coding experience, tired of watching tutorials and never building anything real.</textarea></div>
+              <div class="form-row">
+                <div class="fg"><label>Ad Format</label><select><option selected>Problem → Solution → CTA</option><option>Hook → Story → Offer</option><option>Testimonial Style</option><option>Before & After</option></select></div>
+                <div class="fg"><label>Tone / Voice</label><select><option selected>Authentic & Raw</option><option>Motivational</option><option>Calm & Trusted</option><option>Funny & Relatable</option></select></div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">Target Platforms</div>
+            <div class="plat-row">
+              <div class="plat-pill on"><div class="pi pi-ig"></div>Instagram</div>
+              <div class="plat-pill"><div class="pi pi-fb"></div>Facebook</div>
+              <div class="plat-pill on"><div class="pi pi-yt"></div>YT Shorts</div>
+              <div class="plat-pill"><div class="pi pi-li"></div>LinkedIn</div>
+            </div>
+            <button class="gen-btn">Generate UGC Ad Scripts →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="p-head"><div class="p-title">Script Preview</div><div style="display:flex;gap:8px"><button class="btn btn-ghost" style="font-size:11px;padding:4px 11px">Copy</button><button class="btn btn-ghost" style="font-size:11px;padding:4px 11px">Save</button></div></div>
+          <div class="p-body">
+            <div class="script-box">
+              <div class="sb-bar"><div class="sb-dot" style="background:#ff5f57"></div><div class="sb-dot" style="background:#ffbd2e"></div><div class="sb-dot" style="background:#28c940"></div><span style="margin-left:6px">skillup_instagram_v1.txt</span></div>
+              <div class="sb-body">
+                <div class="sb-line"><span class="tag hook">Hook — 0–3s</span>"A year ago I was sitting in a dead-end data entry job earning ₹18,000 a month. I'm not kidding."</div>
+                <div class="sb-line"><span class="tag prob">Problem — 4–9s</span>"I'd watched 200 YouTube tutorials. Nothing stuck. Never built anything real. Just tab after tab of half-finished courses."</div>
+                <div class="sb-line"><span class="tag sol">Solution — 10–19s</span>"Then I joined SkillUp's Full-Stack Bootcamp. 16 weeks. Real projects. A mentor who actually replied. I shipped my first app in week 4. Got my first freelance client in week 9."</div>
+                <div class="sb-line"><span class="tag cta">CTA — 20–23s</span>"Link in bio. Free trial week, no card needed. The next cohort starts Monday."</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+              <div style="font-size:11px;color:var(--muted)">~23 sec · Instagram Reels</div>
+              <div class="ai-tag">✦ Conversion optimised</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-hd"><div class="sec-title">Hooks · Brand Voice · CTAs</div><div class="sec-line"></div></div>
+      <div class="three-col">
+        <div class="panel">
+          <div class="p-head"><div class="p-title">Scroll-Stop Hooks</div><button class="btn btn-ghost" style="font-size:11px;padding:4px 11px">+ Generate</button></div>
+          <div class="p-body">
+            <div class="hook-list">
+              <div class="hook-item"><div class="h-num">1</div><div><div class="h-text">"I spent 3 years watching tutorials and never built a single project."</div><div class="h-tags"><span class="h-tag pain">Pain Point</span></div></div></div>
+              <div class="hook-item"><div class="h-num">2</div><div><div class="h-text">"POV: You land your first ₹50k/month remote dev job at 24."</div><div class="h-tags"><span class="h-tag social">Social Proof</span></div></div></div>
+              <div class="hook-item"><div class="h-num">3</div><div><div class="h-text">"Why do 90% of coding beginners quit before week 4?"</div><div class="h-tags"><span class="h-tag curioso">Curiosity</span></div></div></div>
+              <div class="hook-item"><div class="h-num">4</div><div><div class="h-text">"Stop watching free YouTube courses. Here's what actually works."</div><div class="h-tags"><span class="h-tag bold">Bold Claim</span></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="p-head"><div class="p-title">Brand Voice Match</div></div>
+          <div class="p-body">
+            <div class="brand-grid">
+              <div class="brand-card on"><div class="bc-dash" style="background:var(--accent)"></div><div class="bc-name">EdTech</div><div class="bc-desc">Aspirational, outcome-led, trust-building</div></div>
+              <div class="brand-card"><div class="bc-dash" style="background:var(--accent3)"></div><div class="bc-name">Creator</div><div class="bc-desc">Personal journey, niche authority</div></div>
+              <div class="brand-card"><div class="bc-dash" style="background:var(--accent2)"></div><div class="bc-name">Local Coach</div><div class="bc-desc">Community-first, warm, trust-building</div></div>
+              <div class="brand-card"><div class="bc-dash" style="background:#9333ea"></div><div class="bc-name">SaaS Tool</div><div class="bc-desc">Feature-led, ROI-focused, efficient</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="p-head"><div class="p-title">CTA Formats</div></div>
+          <div class="p-body">
+            <div class="cta-list">
+              <div class="cta-row"><span class="cta-ic">🔗</span><div><div class="cta-name">Link in Bio</div><div class="cta-plat">Instagram · TikTok</div></div><div class="cta-arr">›</div></div>
+              <div class="cta-row"><span class="cta-ic">🎁</span><div><div class="cta-name">Free Trial Week</div><div class="cta-plat">Low barrier entry</div></div><div class="cta-arr">›</div></div>
+              <div class="cta-row"><span class="cta-ic">⏰</span><div><div class="cta-name">Cohort Deadline</div><div class="cta-plat">Urgency + Scarcity</div></div><div class="cta-arr">›</div></div>
+              <div class="cta-row"><span class="cta-ic">💬</span><div><div class="cta-name">DM "LEARN"</div><div class="cta-plat">Engagement + Sale</div></div><div class="cta-arr">›</div></div>
+              <div class="cta-row"><span class="cta-ic">📋</span><div><div class="cta-name">Enrol Now</div><div class="cta-plat">Direct purchase</div></div><div class="cta-arr">›</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-hd"><div class="sec-title">Tools & Skills</div><div class="sec-line"></div></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="p-head"><div class="p-title">Tools Integrated</div></div>
+          <div class="p-body">
+            <div class="tools-wrap" style="margin-bottom:14px">
+              <div class="tool-tag"><div class="tool-dot" style="background:#74aa9c"></div>ChatGPT</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:var(--accent)"></div>Claude</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:#4285f4"></div>Gemini</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:#ff6b6b"></div>Runway</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:#ff9f43"></div>Pika</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:#00d2d3"></div>CapCut</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:#4285f4"></div>Google Docs</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:#d44638"></div>MS Word</div>
+              <div class="tool-tag"><div class="tool-dot" style="background:#24292e"></div>GitHub</div>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);line-height:1.7">Optional video tools (Runway · Pika · CapCut) for UGC concept ideation. All prompt logic documented in public GitHub repo.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="p-head"><div class="p-title">Skills Gained</div></div>
+          <div class="p-body">
+            <div class="skills-wrap">
+              <div class="skill-chip" style="background:var(--accent-light);color:var(--accent);border-color:#b8cbf8">AI-driven content marketing</div>
+              <div class="skill-chip" style="background:var(--accent2-light);color:var(--accent2);border-color:#f5c4a8">UGC ad scripting</div>
+              <div class="skill-chip" style="background:var(--accent3-light);color:var(--accent3);border-color:#b6e8cf">Ad psychology & hooks</div>
+              <div class="skill-chip" style="background:#f3f0ff;color:#7c3aed;border-color:#d8b4fe">Prompt engineering</div>
+              <div class="skill-chip" style="background:var(--accent-light);color:var(--accent);border-color:#b8cbf8">Brand voice adaptation</div>
+              <div class="skill-chip" style="background:var(--accent2-light);color:var(--accent2);border-color:#f5c4a8">Multi-platform content</div>
+              <div class="skill-chip" style="background:var(--accent3-light);color:var(--accent3);border-color:#b6e8cf">Conversion copywriting</div>
+              <div class="skill-chip" style="background:var(--faint);color:var(--ink2);border-color:var(--border2)">GitHub documentation</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-hd"><div class="sec-title">Deliverable & Repository</div><div class="sec-line"></div></div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="p-head"><div class="p-title">Deliverable Checklist</div><div style="font-size:11px;color:var(--muted)">3 / 8 done</div></div>
+          <div class="p-body">
+            <div class="checklist">
+              <div class="check-row"><div class="check-circle done">✓</div><div class="check-txt done">Define product and target audience</div></div>
+              <div class="check-row"><div class="check-circle done">✓</div><div class="check-txt done">Generate 10+ scroll-stop hooks per product</div></div>
+              <div class="check-row"><div class="check-circle done">✓</div><div class="check-txt done">Write Problem → Solution → CTA scripts (3+)</div></div>
+              <div class="check-row"><div class="check-circle" style="border-color:var(--accent)"></div><div class="check-txt">Adapt scripts for Instagram, Facebook, YT Shorts, LinkedIn</div></div>
+              <div class="check-row"><div class="check-circle"></div><div class="check-txt">Match tone to brand type (EdTech / Creator / Local)</div></div>
+              <div class="check-row"><div class="check-circle"></div><div class="check-txt">Create captions and hashtag sets per platform</div></div>
+              <div class="check-row"><div class="check-circle"></div><div class="check-txt">Document all prompt logic with inputs/outputs</div></div>
+              <div class="check-row"><div class="check-circle"></div><div class="check-txt">Push complete Ad Content Pack to GitHub repo</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="p-head"><div class="p-title">GitHub Repository</div><div class="status-chip" style="font-size:10px;padding:3px 10px"><div class="blink"></div>Public</div></div>
+          <div class="p-body">
+            <div class="repo-tree">
+              📁 ugc-edtech-ad-pack/<br>
+              &nbsp;&nbsp;├── 📄 README.md<br>
+              &nbsp;&nbsp;├── 📁 scripts/<br>
+              &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── instagram_v1.md<br>
+              &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;├── youtube_shorts_v1.md<br>
+              &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── linkedin_v1.md<br>
+              &nbsp;&nbsp;├── 📁 hooks/<br>
+              &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── skillup_hooks.md<br>
+              &nbsp;&nbsp;├── 📁 prompts/<br>
+              &nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── prompt_logic.md<br>
+              &nbsp;&nbsp;└── 📁 captions/
+            </div>
+            <div>
+              <div class="commit-row"><div class="c-avatar" style="background:var(--accent-light);color:var(--accent)">U</div><div><div class="c-msg">Add hook library for SkillUp Bootcamp</div><div class="c-meta"><span class="c-hash">a3f92c1</span><span>2 hrs ago</span><span>+36 lines</span></div></div></div>
+              <div class="commit-row"><div class="c-avatar" style="background:var(--accent3-light);color:var(--accent3)">U</div><div><div class="c-msg">Instagram UGC script v1 — problem-solution format</div><div class="c-meta"><span class="c-hash">f1d44b8</span><span>3 hrs ago</span><span>+48 lines</span></div></div></div>
+              <div class="commit-row"><div class="c-avatar" style="background:var(--faint);color:var(--muted)">U</div><div><div class="c-msg">Init repo: README + folder structure + prompt docs</div><div class="c-meta"><span class="c-hash">9c12e3a</span><span>4 hrs ago</span><span>+22 lines</span></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll('.plat-pill').forEach(p => p.addEventListener('click', () => p.classList.toggle('on')));
+  document.querySelectorAll('.brand-card').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('.brand-card').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+  }));
+  document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    n.classList.add('active');
+  }));
+  document.querySelector('.gen-btn').addEventListener('click', function() {
+    this.textContent = 'Generating…';
+    this.style.opacity = '0.6';
+    setTimeout(() => {
+      this.textContent = '✓ Scripts Generated — Check Preview';
+      this.style.opacity = '1';
+      setTimeout(() => { this.textContent = 'Generate UGC Ad Scripts →'; }, 3000);
+    }, 2000);
+  });
+  document.querySelectorAll('.check-row').forEach(row => row.addEventListener('click', () => {
+    const c = row.querySelector('.check-circle');
+    const t = row.querySelector('.check-txt');
+    c.classList.toggle('done');
+    c.textContent = c.classList.contains('done') ? '✓' : '';
+    t.classList.toggle('done', c.classList.contains('done'));
+  }));
+</script>
+</body>
+</html>
